@@ -1,0 +1,21 @@
+# Render Blueprint: New → Blueprint → pick this repository.
+# Free plan: runs fine, but Render wipes the files on every restart, so accounts and
+# statistics reset. To keep them, switch to a paid plan and uncomment the disk below.
+services:
+  - type: web
+    name: make-n-break
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_USER
+        sync: false          # Render asks you for the value
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1

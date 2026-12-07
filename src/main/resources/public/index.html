@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make 'N' Break</title>
+<meta name="description" content="Make 'N' Break online: rebuild the building on the card from 10 wooden blocks before the timer runs out. Play with friends in online rooms, on one screen, or train solo.">
+<meta name="theme-color" content="#1d3fae">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/online.css">
+</head>
+<body>
+
+<header class="bar">
+  <button class="logo" id="homeBtn" type="button" aria-label="Make 'N' Break">Make <i>'N'</i> Break</button>
+  <div class="bar-mid" id="barMid"></div>
+  <a class="roompill" id="roomPill" hidden></a>
+  <div class="bar-act">
+    <button type="button" class="icon" id="boardBtn" data-i18n-title="leaderboard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="seg" id="langSeg" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button><button type="button" data-lang="de">DE</button>
+    </div>
+    <button type="button" class="icon" id="soundBtn" aria-pressed="true" data-i18n-title="sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="icon" id="rulesBtn" data-i18n-title="rules">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11h8M8 15h8M8 7h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="acct" id="acct">
+      <button type="button" class="acct-btn" id="acctBtn" aria-haspopup="menu" aria-expanded="false"></button>
+      <div class="acct-menu" id="acctMenu" role="menu" hidden></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HOME ============ -->
+<section class="screen" id="setup">
+  <div class="hero">
+    <h1 class="title">Make <i>'N'</i> Break</h1>
+    <p class="tagline" data-i18n="tagline"></p>
+    <div class="demo">
+      <div class="card demo-card">
+        <canvas id="demoCard" width="440" height="300"></canvas>
+        <span class="pt tl red">3</span><span class="pt tr red">3</span>
+      </div>
+      <div class="demo-table"><canvas id="demoBoard"></canvas></div>
+      <p class="demo-label" data-i18n="demoLabel"></p>
+    </div>
+    <ul class="sitestats" id="siteStats" aria-live="polite"></ul>
+  </div>
+
+  <div class="panel setup homepanel">
+    <div class="tabs" role="tablist" id="modeTabs">
+      <button type="button" role="tab" id="tabOnline" aria-controls="onlinePane" data-tab="online"><span class="dot live"></span><span data-i18n="tabOnline"></span></button>
+      <button type="button" role="tab" id="tabLocal" aria-controls="setupForm" data-tab="local"><span data-i18n="tabLocal"></span></button>
+    </div>
+
+    <div id="onlinePane" role="tabpanel" aria-labelledby="tabOnline"></div>
+
+    <form id="setupForm" role="tabpanel" aria-labelledby="tabLocal" autocomplete="off" hidden>
+      <h2 data-i18n="setupTitle"></h2>
+      <div class="field">
+        <div class="lbl" data-i18n="playersLabel"></div>
+        <div id="playerRows" class="prow-list"></div>
+        <button type="button" class="btn ghost sm" id="addPlayer">+ <span data-i18n="addPlayer"></span></button>
+        <p class="help" data-i18n="ageHint"></p>
+      </div>
+
+      <div class="field">
+        <div class="lbl" data-i18n="variants"></div>
+        <label class="toggle"><input type="checkbox" id="vReject"><span class="sw"></span><span><b data-i18n="vReject"></b><small data-i18n="vRejectHelp"></small></span></label>
+        <label class="toggle"><input type="checkbox" id="vKids"><span class="sw"></span><span><b data-i18n="vKids"></b><small data-i18n="vKidsHelp"></small></span></label>
+      </div>
+
+      <div class="field">
+        <div class="lbl" data-i18n="timerTitle"></div>
+        <div class="durs">
+          <label><span class="dface">1</span><input type="number" id="dur1" min="15" max="300" step="5" inputmode="numeric"><span data-i18n="sec"></span></label>
+          <label><span class="dface">2</span><input type="number" id="dur2" min="15" max="300" step="5" inputmode="numeric"><span data-i18n="sec"></span></label>
+          <label><span class="dface">3</span><input type="number" id="dur3" min="15" max="300" step="5" inputmode="numeric"><span data-i18n="sec"></span></label>
+        </div>
+        <p class="help" data-i18n="timerHelp"></p>
+      </div>
+
+      <p class="err" id="setupErr" role="alert"></p>
+      <button type="submit" class="btn primary big" id="startGame" data-i18n="start"></button>
+      <div class="alt">
+        <button type="button" class="btn ghost" id="startTraining" data-i18n="training"></button>
+        <button type="button" class="btn ghost" id="openRules" data-i18n="rules"></button>
+      </div>
+      <p class="help" data-i18n="trainingHelp"></p>
+      <p class="help best" id="bestLine"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ ONLINE LOBBY ============ -->
+<section class="screen page" id="lobby" hidden></section>
+
+<!-- ============ LEADERBOARD ============ -->
+<section class="screen page" id="leaders" hidden></section>
+
+<!-- ============ PROFILE ============ -->
+<section class="screen page" id="profile" hidden></section>
+
+<!-- ============ ADMIN ============ -->
+<section class="screen page" id="admin" hidden></section>
+
+<!-- ============ GAME ============ -->
+<section class="screen" id="game" hidden>
+  <div class="players" id="players"></div>
+
+  <div class="stage">
+    <aside class="cardcol">
+      <div class="cardwrap">
+        <div class="card big" id="card">
+          <canvas id="cardCanvas" width="560" height="400"></canvas>
+          <span class="pt tl" id="ptL"></span><span class="pt tr" id="ptR"></span>
+          <span class="ctag" id="cardTag" hidden></span>
+          <span class="stamp" id="stamp" aria-hidden="true">✓</span>
+        </div>
+      </div>
+      <p class="cardkind" id="cardKind"></p>
+      <div class="deckline">
+        <span class="deckpile" id="deckInfo"></span>
+        <button type="button" class="btn warn sm" id="rejectBtn" hidden data-i18n="reject"></button>
+      </div>
+      <div class="pending" id="pendingBox" hidden>
+        <div class="lbl" data-i18n="pendingTitle"></div>
+        <div class="thumbs" id="pendingList"></div>
+      </div>
+    </aside>
+
+    <div class="boardcol">
+      <div class="boardwrap" id="boardWrap">
+        <canvas id="board" tabindex="0" aria-label="Build table"></canvas>
+        <div class="pausecover" id="pauseCover" hidden><span data-i18n="paused"></span></div>
+        <div class="watchcover" id="watchCover" hidden></div>
+      </div>
+      <div class="tray" id="tray">
+        <div class="orients" role="radiogroup" id="orients">
+          <button type="button" data-o="H" role="radio"><i class="sh h"></i><span data-i18n="lying"></span></button>
+          <button type="button" data-o="V" role="radio"><i class="sh v"></i><span data-i18n="standing"></span></button>
+          <button type="button" data-o="E" role="radio"><i class="sh e"></i><span data-i18n="endon"></span></button>
+        </div>
+        <div class="blocks" id="blocks"></div>
+        <div class="tools">
+          <button type="button" class="btn ghost sm" id="undoBtn" data-i18n="undo"></button>
+          <button type="button" class="btn ghost sm" id="clearBtn" data-i18n="clear"></button>
+        </div>
+      </div>
+      <p class="hint" id="boardHint"></p>
+    </div>
+
+    <aside class="sidecol">
+      <div class="timer" id="timer">
+        <svg viewBox="0 0 200 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="tBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6fb"/><stop offset="1" stop-color="#cfd6e6"/></linearGradient>
+          </defs>
+          <ellipse cx="100" cy="112" rx="94" ry="104" fill="#0e1f5c" opacity=".35"/>
+          <ellipse cx="100" cy="106" rx="92" ry="102" fill="url(#tBody)" stroke="#0e1f5c" stroke-width="4"/>
+          <g id="tTicks"></g>
+          <circle cx="100" cy="112" r="66" fill="none" stroke="#e3e7f1" stroke-width="12"/>
+          <circle id="tArc" cx="100" cy="112" r="66" fill="none" stroke="#1d3fae" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 112)" pathLength="1000" stroke-dasharray="1000 1000"/>
+          <circle cx="64" cy="32" r="13" fill="#e2402e"/><text x="64" y="36" class="tbtn">START</text>
+          <circle cx="136" cy="32" r="13" fill="#e2402e"/><text x="136" y="36" class="tbtn">STOP</text>
+          <text id="tNum" x="100" y="126" class="tnum">0:00</text>
+          <text id="tSet" x="100" y="156" class="tset"></text>
+        </svg>
+      </div>
+      <div class="built">
+        <div class="lbl" data-i18n="builtTitle"></div>
+        <div class="thumbs" id="builtList"></div>
+        <div class="turnpts" id="turnPts"></div>
+      </div>
+      <div class="side-act">
+        <button type="button" class="btn ghost sm" id="pauseBtn" data-i18n="pause"></button>
+        <button type="button" class="btn ghost sm" id="quitBtn" data-i18n="quit"></button>
+      </div>
+      <div class="chat gamechat" id="gameChat" hidden></div>
+    </aside>
+  </div>
+</section>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="/js/core.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/audio.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/game.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
